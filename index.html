@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户管理系统 CRM - 企业级客户管理工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo p {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #ddd;
+            color: #666;
+        }
+
+        .btn-outline:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .tabs {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-header {
+            display: flex;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 24px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #555;
+            font-size: 13px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .badge-mid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .delete-btn:hover {
+            background: #fee2e2;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.8);
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <h1>📊 客户管理系统 CRM</h1>
+            <p>基于模板的客户跟进与数据分析平台 | 数据本地存储</p>
+        </div>
+        <div class="actions">
+            <button class="btn btn-outline" id="exportBtn">📥 导出 Excel</button>
+            <button class="btn btn-outline" id="importBtn">📤 导入 Excel</button>
+            <button class="btn btn-primary" id="addCustomerBtn">➕ 新增客户</button>
+        </div>
+    </div>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="tabs">
+        <div class="tab-header">
+            <button class="tab-btn active" data-tab="customers">📋 客户列表</button>
+            <button class="tab-btn" data-tab="followups">📝 跟进记录</button>
+            <button class="tab-btn" data-tab="reminders">⏰ 待办提醒</button>
+            <button class="tab-btn" data-tab="reports">📈 统计分析</button>
+        </div>
+
+        <div id="customers" class="tab-content active">
+            <div class="search-bar" style="margin-bottom:20px; display:flex; gap:12px; flex-wrap:wrap;">
+                <input type="text" id="searchInput" placeholder="🔍 搜索公司名称、联系人..." style="flex:1; padding:10px; border:1px solid #ddd; border-radius:8px;">
+                <select id="statusFilter" style="padding:10px; border:1px solid #ddd; border-radius:8px;">
+                    <option value="">全部状态</option>
+                    <option value="01-新线索（未联系）">新线索</option>
+                    <option value="02-已联系/需求初探">已联系</option>
+                    <option value="03-需求明确">需求明确</option>
+                    <option value="04-方案/报价阶段">方案/报价</option>
+                    <option value="05-样机/验证阶段">样机/验证</option>
+                    <option value="06-商务谈判/采购流程">商务谈判</option>
+                    <option value="07-已成交/订单执行">已成交</option>
+                </select>
+            </div>
+            <div class="table-container">
+                <table id="customerTable">
+                    <thead>
+                        <tr><th>序号</th><th>公司名称</th><th>当前状态</th><th>价值维度</th><th>关系维度</th><th>执行维度</th><th>联系人</th><th>电话</th><th>上次跟进</th><th>下次跟进</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="customerTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="followups" class="tab-content">
+            <div style="margin-bottom:16px;">
+                <button class="btn btn-primary" id="addFollowupBtn">➕ 添加跟进记录</button>
+            </div>
+            <div id="followupList" style="max-height:500px; overflow-y:auto;"></div>
+        </div>
+
+        <div id="reminders" class="tab-content">
+            <div id="reminderList"></div>
+        </div>
+
+        <div id="reports" class="tab-content">
+            <canvas id="statsChart" style="max-width:100%; margin-bottom:20px;"></canvas>
+            <div id="statAnalysis"></div>
+            <div style="margin-top:20px; display:flex; gap:12px;">
+                <button class="btn btn-primary" id="dailyLogBtn">📝 今日日志</button>
+                <button class="btn btn-success" id="weeklyReportBtn">📅 周总结</button>
+                <button class="btn btn-primary" id="monthlyReportBtn">📆 月总结</button>
+            </div>
+            <div id="reportContent" style="background:#f8f9fa; border-radius:12px; padding:20px; margin-top:20px; white-space:pre-wrap; font-family:monospace; font-size:13px;"></div>
+        </div>
+    </div>
+    <footer>💾 数据自动保存在浏览器本地 | 支持导入导出Excel模板 | 🔒 仅存储在你的设备中</footer>
+</div>
+
+<!-- 客户模态框 -->
+<div id="customerModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">客户信息</h3>
+            <button class="btn btn-outline" onclick="closeModal('customerModal')">✕</button>
+        </div>
+        <form id="customerForm">
+            <input type="hidden" id="customerId">
+            <div class="form-row">
+                <div class="form-group"><label>公司名称 *</label><input type="text" id="compName" required></div>
+                <div class="form-group"><label>当前状态</label><select id="status">
+                    <option>01-新线索（未联系）</option><option>02-已联系/需求初探</option><option>03-需求明确</option>
+                    <option>04-方案/报价阶段</option><option>05-样机/验证阶段</option><option>06-商务谈判/采购流程</option>
+                    <option>07-已成交/订单执行</option>
+                </select></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>价值维度</label><select id="value">
+                    <option value="*">⭐ 低价值</option><option value="**">⭐⭐ 有限价值</option>
+                    <option value="***">⭐⭐⭐ 项目价值</option><option value="****">⭐⭐⭐⭐ 高价值</option>
+                    <option value="*****">⭐⭐⭐⭐⭐ 战略客户</option>
+                </select></div>
+                <div class="form-group"><label>关系维度</label><select id="relation">
+                    <option>R1｜窗口关系</option><option>R2｜使用/执行层关系</option>
+                    <option>R3｜项目关键人关系</option><option>R4｜多角色覆盖关系</option>
+                    <option>R5｜内部支持者关系</option>
+                </select></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>执行维度</label><select id="execution">
+                    <option>E1｜等客户阶段</option><option>E2｜刷存在阶段</option>
+                    <option>E3｜有目标推进</option><option>E4｜按计划推进</option>
+                    <option>E5｜当项目在做</option>
+                </select></div>
+                <div class="form-group"><label>客户属性</label><select id="attribute">
+                    <option>设备制造商</option><option>系统集成商</option><option>方案商</option>
+                    <option>渠道商/贸易商/同行</option><option>研究所/大学</option><option>终端客户</option>
+                </select></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>联系人</label><input type="text" id="contact"></div>
+                <div class="form-group"><label>联系电话</label><input type="text" id="phone"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>职位</label><input type="text" id="position"></div>
+                <div class="form-group"><label>邮箱</label><input type="email" id="email"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>行业</label><input type="text" id="industry" placeholder="如：半导体设备"></div>
+                <div class="form-group"><label>下次跟进日期</label><input type="date" id="nextFollowup"></div>
+            </div>
+            <div class="form-group"><label>需求应用场景</label><textarea id="scenario" rows="2"></textarea></div>
+            <div class="form-group"><label>跟进建议</label><textarea id="suggestion" rows="2"></textarea></div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('customerModal')">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 跟进记录模态框 -->
+<div id="followupModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>添加跟进记录</h3>
+            <button class="btn btn-outline" onclick="closeModal('followupModal')">✕</button>
+        </div>
+        <form id="followupForm">
+            <div class="form-group"><label>选择客户</label><select id="followupCustomerId" required></select></div>
+            <div class="form-group"><label>跟进日期</label><input type="date" id="followupDate" required></div>
+            <div class="form-group"><label>跟进内容</label><textarea id="followupContent" rows="5" required placeholder="记录沟通详情、项目进展..."></textarea></div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('followupModal')">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none">
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // 数据存储
+    let customers = [];
+    let followups = [];
+    let nextId = 1;
+    let nextFollowId = 1;
+
+    // 初始化示例数据
+    function initData() {
+        const saved = localStorage.getItem('crm_customers');
+        if (saved && JSON.parse(saved).length > 0) {
+            customers = JSON.parse(saved);
+            nextId = Math.max(...customers.map(c => c.id || 0), 0) + 1;
+        } else {
+            customers = [
+                { id: 1, company: "深圳蓝动精密有限公司", status: "05-样机/验证阶段", value: "****", relation: "R3｜项目关键人关系", execution: "E3｜有目标推进", contact: "伍工", phone: "15815493520", position: "技术/研发", email: "", attribute: "方案商", industry: "半导体设备", scenario: "液体控制器生产线检测", suggestion: "跟进测试过程", lastFollowup: "2026-04-22", nextFollowup: "2026-04-28" },
+                { id: 2, company: "上海正宜机器工程技术制造有限公司", status: "04-方案/报价阶段", value: "***", relation: "R2｜使用/执行层关系", execution: "E3｜有目标推进", contact: "张俞", phone: "13770862232", position: "采购相关", email: "", attribute: "设备制造商", industry: "自动化设备", scenario: "环保水处理上位机", suggestion: "跟进确认情况", lastFollowup: "2026-04-22", nextFollowup: "2026-04-27" }
+            ];
+            nextId = 3;
+        }
+        
+        const savedFollow = localStorage.getItem('crm_followups');
+        if (savedFollow && JSON.parse(savedFollow).length > 0) {
+            followups = JSON.parse(savedFollow);
+            nextFollowId = Math.max(...followups.map(f => f.id || 0), 0) + 1;
+        } else {
+            followups = [
+                { id: 1, customerId: 1, date: "2026-04-22", content: "拜访了解项目现状，准备样机" },
+                { id: 2, customerId: 2, date: "2026-04-22", content: "推荐型号，等待业主决定" }
+            ];
+            nextFollowId = 3;
+        }
+        renderAll();
+    }
+
+    function saveData() {
+        localStorage.setItem('crm_customers', JSON.stringify(customers));
+        localStorage.setItem('crm_followups', JSON.stringify(followups));
+    }
+
+    function renderAll() {
+        renderStats();
+        renderCustomers();
+        renderFollowups();
+        renderReminders();
+        renderCharts();
+    }
+
+    function renderStats() {
+        const total = customers.length;
+        const active = customers.filter(c => !c.status.includes('失败') && !c.status.includes('暂停')).length;
+        const highValue = customers.filter(c => c.value === '****' || c.value === '*****').length;
+        const today = new Date().toISOString().slice(0,10);
+        const needFollow = customers.filter(c => c.nextFollowup && c.nextFollowup <= today).length;
+        
+        document.getElementById('statsGrid').innerHTML = `
+            <div class="stat-card"><div class="label">📊 总客户数</div><div class="value">${total}</div><div class="label">进行中: ${active}</div></div>
+            <div class="stat-card"><div class="label">⭐ 高价值客户</div><div class="value">${highValue}</div><div class="label">占比 ${total?Math.round(highValue/total*100):0}%</div></div>
+            <div class="stat-card"><div class="label">⏰ 待跟进提醒</div><div class="value" style="color:${needFollow>0?'#f59e0b':'#10b981'}">${needFollow}</div><div class="label">需要联系</div></div>
+            <div class="stat-card"><div class="label">📝 跟进记录</div><div class="value">${followups.length}</div><div class="label">总条数</div></div>
+        `;
+    }
+
+    function renderCustomers() {
+        const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+        const statusFilter = document.getElementById('statusFilter')?.value || '';
+        let filtered = customers.filter(c => 
+            (c.company?.toLowerCase().includes(search) || c.contact?.toLowerCase().includes(search)) &&
+            (statusFilter === '' || c.status === statusFilter)
+        );
+        
+        const tbody = document.getElementById('customerTableBody');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="11" style="text-align:center">暂无数据，点击"新增客户"添加</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = filtered.map((c, idx) => {
+            let stars = '';
+            if(c.value === '*****') stars = '⭐⭐⭐⭐⭐';
+            else if(c.value === '****') stars = '⭐⭐⭐⭐';
+            else if(c.value === '***') stars = '⭐⭐⭐';
+            else if(c.value === '**') stars = '⭐⭐';
+            else stars = '⭐';
+            
+            return `
+            <tr>
+                <td>${idx+1}</td>
+                <td><strong>${c.company}</strong></td>
+                <td><span class="badge badge-mid">${c.status}</span></td>
+                <td>${stars}</td>
+                <td>${c.relation || '-'}</td>
+                <td>${c.execution || '-'}</td>
+                <td>${c.contact || '-'}</td>
+                <td>${c.phone || '-'}</td>
+                <td>${c.lastFollowup || '-'}</td>
+                <td>${c.nextFollowup || '-'}</td>
+                <td>
+                    <button class="btn btn-outline" style="padding:4px 8px; margin-right:4px;" onclick="editCustomer(${c.id})">✏️</button>
+                    <button class="btn btn-outline" style="padding:4px 8px;" onclick="quickFollowup(${c.id})">📝</button>
+                    <button class="delete-btn" onclick="deleteCustomer(${c.id})">🗑️</button>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function renderFollowups() {
+        const container = document.getElementById('followupList');
+        if (followups.length === 0) {
+            container.innerHTML = '<p style="text-align:center;padding:40px;">暂无跟进记录</p>';
+            return;
+        }
+        const sorted = [...followups].sort((a,b)=>new Date(b.date)-new Date(a.date));
+        container.innerHTML = sorted.map(f => {
+            const customer = customers.find(c => c.id === f.customerId);
+            return `
+            <div style="background:#f8f9fa; border-radius:12px; padding:16px; margin-bottom:12px; border-left:4px solid #667eea;">
+                <div style="font-weight:600; color:#667eea; margin-bottom:8px;">📅 ${f.date} | ${customer?.company || '客户已删除'}</div>
+                <div style="color:#555;">${f.content}</div>
+                <div style="margin-top:8px;"><button class="btn btn-outline" style="padding:2px 8px; font-size:12px;" onclick="deleteFollowup(${f.id})">删除</button></div>
+            </div>`;
+        }).join('');
+    }
+
+    function renderReminders() {
+        const today = new Date().toISOString().slice(0,10);
+        const overdue = customers.filter(c => c.nextFollowup && c.nextFollowup <= today);
+        const container = document.getElementById('reminderList');
+        if (overdue.length === 0) {
+            container.innerHTML = '<p style="text-align:center;padding:40px;">🎉 暂无待跟进客户</p>';
+            return;
+        }
+        container.innerHTML = overdue.map(c => `
+            <div style="background:linear-gradient(135deg,#fef3c7,#fde68a); border-radius:12px; padding:16px; margin-bottom:12px; border-left:4px solid #f59e0b;">
+                <strong>🔔 ${c.company}</strong><br>
+                📅 计划跟进: ${c.nextFollowup}<br>
+                💡 建议: ${c.suggestion || '请及时联系'}<br>
+                <button class="btn btn-primary" style="margin-top:8px; padding:6px 16px;" onclick="quickFollowup(${c.id})">✍️ 记录跟进</button>
+            </div>
+        `).join('');
+    }
+
+    let chartInstance = null;
+    function renderCharts() {
+        const ctx = document.getElementById('statsChart').getContext('2d');
+        const statusCount = {};
+        customers.forEach(c => { statusCount[c.status] = (statusCount[c.status] || 0) + 1; });
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: Object.keys(statusCount), datasets: [{ label: '客户数量', data: Object.values(statusCount), backgroundColor: '#667eea' }] },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+        
+        document.getElementById('statAnalysis').innerHTML = `
+            <div style="background:#f8f9fa; padding:20px; border-radius:12px;">
+                <h4>📊 分析洞察</h4>
+                <p>高价值客户: ${customers.filter(c=>c.value==='****'||c.value==='*****').length} 家</p>
+                <p>方案/报价阶段: ${customers.filter(c=>c.status==='04-方案/报价阶段').length} 家</p>
+                <p>成交转化率: ${customers.length?Math.round(customers.filter(c=>c.status==='07-已成交/订单执行').length/customers.length*100):0}%</p>
+            </div>
+        `;
+    }
+
+    function generateDailyLog() {
+        const today = new Date().toISOString().slice(0,10);
+        const todayFollows = followups.filter(f => f.date === today);
+        let content = `【每日工作日志 - ${today}】\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+        content += `今日跟进客户数: ${todayFollows.length}\n\n`;
+        todayFollows.forEach(f => {
+            const c = customers.find(c => c.id === f.customerId);
+            content += `▸ ${c?.company}: ${f.content}\n`;
+        });
+        if(todayFollows.length === 0) content += `暂无跟进记录\n`;
+        document.getElementById('reportContent').innerText = content;
+    }
+
+    function generateWeeklyReport() {
+        const now = new Date();
+        const weekStart = new Date(now);
+        weekStart.setDate(now.getDate() - now.getDay());
+        const weekStartStr = weekStart.toISOString().slice(0,10);
+        const weekFollows = followups.filter(f => f.date >= weekStartStr);
+        let content = `【周总结 - ${weekStartStr} 至 ${new Date().toISOString().slice(0,10)}】\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+        content += `本周跟进次数: ${weekFollows.length}\n`;
+        content += `活跃客户: ${new Set(weekFollows.map(f=>f.customerId)).size} 家\n`;
+        document.getElementById('reportContent').innerText = content;
+    }
+
+    function generateMonthlyReport() {
+        const now = new Date();
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
+        const monthFollows = followups.filter(f => f.date >= monthStart);
+        let content = `【月总结 - ${now.getFullYear()}年${now.getMonth()+1}月】\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+        content += `月度跟进总数: ${monthFollows.length}\n`;
+        content += `高价值客户占比: ${(customers.filter(c=>c.value==='****'||c.value==='*****').length/customers.length*100).toFixed(0)}%\n`;
+        document.getElementById('reportContent').innerText = content;
+    }
+
+    function quickFollowup(customerId) {
+        const content = prompt('请输入跟进内容:');
+        if (content && content.trim()) {
+            const today = new Date().toISOString().slice(0,10);
+            followups.push({ id: nextFollowId++, customerId: customerId, date: today, content: content });
+            const customer = customers.find(c => c.id === customerId);
+            if (customer) customer.lastFollowup = today;
+            saveData();
+            renderAll();
+            alert('跟进记录已保存');
+        }
+    }
+
+    function editCustomer(id) {
+        const c = customers.find(c => c.id === id);
+        if (!c) return;
+        document.getElementById('customerId').value = c.id;
+        document.getElementById('compName').value = c.company || '';
+        document.getElementById('status').value = c.status || '';
+        document.getElementById('value').value = c.value || '***';
+        document.getElementById('relation').value = c.relation || '';
+        document.getElementById('execution').value = c.execution || '';
+        document.getElementById('contact').value = c.contact || '';
+        document.getElementById('phone').value = c.phone || '';
+        document.getElementById('position').value = c.position || '';
+        document.getElementById('email').value = c.email || '';
+        document.getElementById('attribute').value = c.attribute || '';
+        document.getElementById('industry').value = c.industry || '';
+        document.getElementById('scenario').value = c.scenario || '';
+        document.getElementById('suggestion').value = c.suggestion || '';
+        document.getElementById('nextFollowup').value = c.nextFollowup || '';
+        document.getElementById('modalTitle').innerText = '编辑客户';
+        document.getElementById('customerModal').classList.add('active');
+    }
+
+    function deleteCustomer(id) {
+        if (confirm('确定删除该客户吗？')) {
+            customers = customers.filter(c => c.id !== id);
+            followups = followups.filter(f => f.customerId !== id);
+            saveData();
+            renderAll();
+        }
+    }
+
+    function deleteFollowup(id) {
+        if (confirm('确定删除？')) {
+            followups = followups.filter(f => f.id !== id);
+            saveData();
+            renderAll();
+        }
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    // 导出
+    function exportData() {
+        if (customers.length === 0) { alert('暂无数据'); return; }
+        const exportArr = customers.map(c => ({
+            '公司名称': c.company, '当前状态': c.status, '价值维度': c.value,
+            '联系人': c.contact, '联系电话': c.phone, '行业': c.industry
+        }));
+        const ws = XLSX.utils.json_to_sheet(exportArr);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '客户列表');
+        XLSX.writeFile(wb, `CRM_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    // 导入
+    function importExcel() {
+        document.getElementById('fileInput').click();
+    }
+
+    function handleImport(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(sheet);
+            let count = 0;
+            rows.forEach(row => {
+                const name = row['公司名称'] || row['公司'] || Object.values(row)[0];
+                if (name) {
+                    customers.push({
+                        id: nextId++, company: name, status: '01-新线索（未联系）',
+                        value: '***', relation: 'R1｜窗口关系', execution: 'E1｜等客户阶段',
+                        contact: row['联系人'] || '', phone: row['联系电话'] || '',
+                        position: '', email: '', attribute: '设备制造商', industry: row['行业'] || '',
+                        scenario: '', suggestion: '', lastFollowup: new Date().toISOString().slice(0,10), nextFollowup: ''
+                    });
+                    count++;
+                }
+            });
+            saveData();
+            renderAll();
+            alert(`导入 ${count} 条数据`);
+        };
+        reader.readAsArrayBuffer(file);
+        event.target.value = '';
+    }
+
+    function openAddCustomerModal() {
+        document.getElementById('customerForm').reset();
+        document.getElementById('customerId').value = '';
+        document.getElementById('modalTitle').innerText = '新增客户';
+        document.getElementById('customerModal').classList.add('active');
+    }
+
+    function openAddFollowupModal() {
+        const select = document.getElementById('followupCustomerId');
+        select.innerHTML = '<option value="">请选择</option>' + customers.map(c => `<option value="${c.id}">${c.company}</option>`).join('');
+        document.getElementById('followupDate').valueAsDate = new Date();
+        document.getElementById('followupContent').value = '';
+        document.getElementById('followupModal').classList.add('active');
+    }
+
+    // 绑定事件
+    document.getElementById('customerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('customerId').value;
+        const data = {
+            company: document.getElementById('compName').value,
+            status: document.getElementById('status').value
